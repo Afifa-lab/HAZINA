@@ -1,0 +1,565 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | HAZINA</title>
+
+    <style>
+
+        /* =========================
+           GLOBAL STYLING
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #FAF6F2;
+            color: #292329;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        :root {
+            --burgundy: #762E43;
+            --dark-burgundy: #592033;
+            --dusty-rose: #E6C9C3;
+            --ivory: #FAF6F2;
+            --charcoal: #292329;
+            --muted-rose: #B58B83;
+        }
+
+
+        /* =========================
+           ANNOUNCEMENT BAR
+        ========================= */
+
+        .announcement {
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================
+           NAVIGATION BAR
+        ========================= */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 8%;
+            background: var(--ivory);
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .logo {
+            font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+            font-size: 43px;
+            line-height: 1.1;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-nav {
+            color: var(--burgundy);
+        }
+
+        .nav-links a.nav-profile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a.nav-profile-icon:hover,
+        .nav-links a.nav-profile-icon.active-nav {
+            background: var(--dark-burgundy);
+            color: white;
+        }
+
+        .logout-form {
+            display: inline;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: var(--burgundy);
+        }
+
+
+        /* =========================
+           PROFILE PAGE
+        ========================= */
+
+        .profile-section {
+            flex: 1;
+            padding: 60px 8% 85px;
+            background: var(--ivory);
+        }
+
+        .profile-container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .messages-list {
+            list-style: none;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            padding: 13px 18px;
+            font-size: 14px;
+            border: 1px solid var(--dusty-rose);
+            background: #F0DFDA;
+            color: var(--dark-burgundy);
+        }
+
+        .message-item.error,
+        .message-item.warning {
+            background: #F8ECEA;
+            border-color: var(--burgundy);
+            color: var(--burgundy);
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 42px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #E8DCD8;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .profile-heading {
+            font-size: 32px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 6px;
+        }
+
+        .profile-subtitle {
+            color: #62565C;
+            font-size: 16px;
+        }
+
+        .profile-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            padding: 26px;
+            background: var(--ivory);
+            border: 1px solid #E8DCD8;
+            margin-bottom: 32px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted-rose);
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: var(--charcoal);
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .primary-link {
+            display: inline-block;
+            background: var(--burgundy);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background 0.3s ease;
+        }
+
+        .primary-link:hover {
+            background: var(--dark-burgundy);
+        }
+
+        .secondary-link {
+            display: inline-block;
+            background: transparent;
+            color: var(--burgundy);
+            border: 1px solid var(--burgundy);
+            text-decoration: none;
+            padding: 14px 28px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: 0.3s ease;
+        }
+
+        .secondary-link:hover {
+            background: var(--burgundy);
+            color: white;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: var(--charcoal);
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .footer-logo {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dusty-rose);
+            margin-bottom: 12px;
+        }
+
+        footer .tagline {
+            color: #E6C9C3;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        footer .copyright {
+            color: #BDB1B5;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 6%;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .announcement {
+                font-size: 11px;
+                letter-spacing: 1px;
+                padding: 10px 12px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a,
+            .logout-btn {
+                font-size: 13px;
+                padding: 4px 2px;
+            }
+
+            .profile-section {
+                padding: 40px 6% 65px;
+            }
+
+            .profile-card {
+                padding: 26px 20px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 16px;
+            }
+
+            .profile-heading {
+                font-size: 27px;
+            }
+
+            .profile-details-grid {
+                grid-template-columns: 1fr;
+                padding: 18px;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .primary-link,
+            .secondary-link {
+                width: 100%;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ANNOUNCEMENT BAR -->
+
+    <div class="announcement">
+        A LITTLE SOMETHING SPECIAL FOR YOUR EVERYDAY LIFE
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="{% url 'home' %}" class="logo">
+            Hazina
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'product_list' %}">Collection</a>
+
+            <a href="{% url 'home' %}#about">Our Story</a>
+
+            <a href="{% url 'cart_detail' %}">Cart ({{ cart_item_count }})</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <a
+                    href="{% url 'profile' %}"
+                    class="nav-profile-icon active-nav"
+                    title="My Profile ({{ user.username }})"
+                    aria-label="My Profile ({{ user.username }})"
+                >{{ user.get_full_name|default:user.username|slice:":1"|upper }}</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- MY PROFILE -->
+
+    <main class="profile-section">
+
+        <div class="profile-container">
+
+            {% if messages %}
+                <ul class="messages-list">
+                    {% for message in messages %}
+                        <li class="message-item {{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <section class="profile-card">
+
+                <div class="profile-header">
+                    <div class="profile-avatar" aria-hidden="true">
+                        {{ profile_user.get_full_name|default:profile_user.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h1 class="profile-heading">My Profile</h1>
+                        <p class="profile-subtitle">
+                            {{ profile_user.get_full_name|default:profile_user.username }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="profile-details-grid">
+                    <div>
+                        <p class="detail-label">Username</p>
+                        <p class="detail-value">{{ profile_user.username }}</p>
+                    </div>
+
+                    <div>
+                        <p class="detail-label">Full Name</p>
+                        <p class="detail-value">{{ profile_user.get_full_name|default:"Not provided" }}</p>
+                    </div>
+
+                    <div>
+                        <p class="detail-label">Email Address</p>
+                        <p class="detail-value">{{ profile_user.email|default:"Not provided" }}</p>
+                    </div>
+
+                    <div>
+                        <p class="detail-label">Member Since</p>
+                        <p class="detail-value">{{ profile_user.date_joined|date:"d M Y" }}</p>
+                    </div>
+
+                    <div>
+                        <p class="detail-label">Last Login</p>
+                        <p class="detail-value">{{ profile_user.last_login|date:"d M Y, h:i A"|default:"Current session" }}</p>
+                    </div>
+
+                    <div>
+                        <p class="detail-label">Total Orders</p>
+                        <p class="detail-value">{{ order_count }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a href="{% url 'order_history' %}" class="primary-link">
+                        View Order History
+                    </a>
+                    <a href="{% url 'product_list' %}" class="secondary-link">
+                        Continue Shopping
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Hazina
+        </div>
+
+        <p class="tagline">
+            Discover Your Treasure.
+        </p>
+
+        <p class="copyright">
+            © 2026 HAZINA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

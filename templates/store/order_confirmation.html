@@ -1,0 +1,597 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmation {{ order.order_number }} | HAZINA</title>
+
+    <style>
+
+        /* =========================
+           GLOBAL STYLING
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #FAF6F2;
+            color: #292329;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        :root {
+            --burgundy: #762E43;
+            --dark-burgundy: #592033;
+            --dusty-rose: #E6C9C3;
+            --ivory: #FAF6F2;
+            --charcoal: #292329;
+            --muted-rose: #B58B83;
+        }
+
+
+        /* =========================
+           ANNOUNCEMENT BAR
+        ========================= */
+
+        .announcement {
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================
+           NAVIGATION BAR
+        ========================= */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 8%;
+            background: var(--ivory);
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .logo {
+            font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+            font-size: 43px;
+            line-height: 1.1;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-nav {
+            color: var(--burgundy);
+        }
+
+        .nav-links a.nav-profile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a.nav-profile-icon:hover,
+        .nav-links a.nav-profile-icon.active-nav {
+            background: var(--dark-burgundy);
+            color: white;
+        }
+
+        .logout-form {
+            display: inline;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: var(--burgundy);
+        }
+
+
+        /* =========================
+           CONFIRMATION CARD
+        ========================= */
+
+        .confirmation-section {
+            flex: 1;
+            padding: 60px 8% 85px;
+            background: var(--ivory);
+        }
+
+        .confirmation-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .messages-list {
+            list-style: none;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            padding: 13px 18px;
+            font-size: 14px;
+            border: 1px solid var(--dusty-rose);
+            background: #F0DFDA;
+            color: var(--dark-burgundy);
+        }
+
+        .confirmation-card {
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 42px;
+        }
+
+        .confirmation-badge {
+            display: inline-block;
+            background: #F0DFDA;
+            color: var(--burgundy);
+            border: 1px solid var(--dusty-rose);
+            padding: 7px 14px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .confirmation-heading {
+            font-size: 32px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 10px;
+        }
+
+        .confirmation-subtitle {
+            color: #62565C;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .order-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            padding: 24px;
+            background: var(--ivory);
+            border: 1px solid #E8DCD8;
+            margin-bottom: 30px;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted-rose);
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            font-size: 16px;
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        .items-heading {
+            font-size: 20px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 16px;
+        }
+
+        .order-items-list {
+            border-top: 1px solid #E8DCD8;
+            margin-bottom: 24px;
+        }
+
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 16px 0;
+            border-bottom: 1px solid #F0DFDA;
+        }
+
+        .order-item-title {
+            font-size: 17px;
+            color: var(--charcoal);
+            margin-bottom: 4px;
+        }
+
+        .order-item-meta {
+            font-size: 14px;
+            color: #81777B;
+        }
+
+        .order-item-total {
+            font-size: 17px;
+            font-weight: bold;
+            color: var(--burgundy);
+            white-space: nowrap;
+        }
+
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 21px;
+            font-weight: bold;
+            color: var(--burgundy);
+            padding-top: 10px;
+            margin-bottom: 32px;
+        }
+
+        .confirmation-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .primary-link {
+            display: inline-block;
+            background: var(--burgundy);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background 0.3s ease;
+        }
+
+        .primary-link:hover {
+            background: var(--dark-burgundy);
+        }
+
+        .secondary-link {
+            display: inline-block;
+            background: transparent;
+            color: var(--burgundy);
+            border: 1px solid var(--burgundy);
+            text-decoration: none;
+            padding: 14px 28px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: 0.3s ease;
+        }
+
+        .secondary-link:hover {
+            background: var(--burgundy);
+            color: white;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: var(--charcoal);
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .footer-logo {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dusty-rose);
+            margin-bottom: 12px;
+        }
+
+        footer .tagline {
+            color: #E6C9C3;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        footer .copyright {
+            color: #BDB1B5;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 6%;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .announcement {
+                font-size: 11px;
+                letter-spacing: 1px;
+                padding: 10px 12px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a,
+            .logout-btn {
+                font-size: 13px;
+                padding: 4px 2px;
+            }
+
+            .confirmation-section {
+                padding: 40px 6% 65px;
+            }
+
+            .confirmation-card {
+                padding: 26px 20px;
+            }
+
+            .confirmation-heading {
+                font-size: 27px;
+            }
+
+            .order-meta-grid {
+                grid-template-columns: 1fr;
+                padding: 18px;
+            }
+
+            .confirmation-actions {
+                flex-direction: column;
+            }
+
+            .primary-link,
+            .secondary-link {
+                width: 100%;
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ANNOUNCEMENT BAR -->
+
+    <div class="announcement">
+        A LITTLE SOMETHING SPECIAL FOR YOUR EVERYDAY LIFE
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="{% url 'home' %}" class="logo">
+            Hazina
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'product_list' %}">Collection</a>
+
+            <a href="{% url 'home' %}#about">Our Story</a>
+
+            <a href="{% url 'cart_detail' %}">Cart ({{ cart_item_count }})</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <a
+                    href="{% url 'profile' %}"
+                    class="nav-profile-icon"
+                    title="My Profile ({{ user.username }})"
+                    aria-label="My Profile ({{ user.username }})"
+                >{{ user.get_full_name|default:user.username|slice:":1"|upper }}</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- ORDER CONFIRMATION -->
+
+    <main class="confirmation-section">
+
+        <div class="confirmation-container">
+
+            {% if messages %}
+                <ul class="messages-list">
+                    {% for message in messages %}
+                        <li class="message-item {{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <section class="confirmation-card">
+
+                <span class="confirmation-badge">{{ order.get_status_display }}</span>
+
+                <h1 class="confirmation-heading">Thank You for Your Order</h1>
+                <p class="confirmation-subtitle">
+                    Your order <strong>{{ order.order_number }}</strong> has been placed successfully.
+                </p>
+
+                <div class="order-meta-grid">
+                    <div>
+                        <p class="meta-label">Order Details</p>
+                        <p class="meta-value">
+                            <strong>Order Number:</strong> {{ order.order_number }}<br>
+                            <strong>Placed On:</strong> {{ order.created_at|date:"d M Y, h:i A" }}<br>
+                            <strong>Payment:</strong> {{ order.get_payment_status_display }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="meta-label">Delivery Address</p>
+                        <p class="meta-value">
+                            {{ order.full_name }}<br>
+                            {{ order.address|linebreaksbr }}<br>
+                            {{ order.city }}, {{ order.state }} &ndash; {{ order.pin_code }}<br>
+                            Phone: {{ order.phone }}
+                        </p>
+                    </div>
+                </div>
+
+                <h2 class="items-heading">Order Summary</h2>
+
+                <div class="order-items-list">
+                    {% for item in order.items.all %}
+                        <div class="order-item-row">
+                            <div>
+                                <p class="order-item-title">{{ item.product_name }}</p>
+                                <p class="order-item-meta">
+                                    Qty: {{ item.quantity }} &times; ₹{{ item.unit_price }}
+                                </p>
+                            </div>
+                            <span class="order-item-total">₹{{ item.line_total }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-total-row">
+                    <span>Order Total</span>
+                    <span>₹{{ order.total_amount }}</span>
+                </div>
+
+                <div class="confirmation-actions">
+                    <a href="{% url 'order_history' %}" class="primary-link">
+                        View Order History
+                    </a>
+                    <a href="{% url 'product_list' %}" class="secondary-link">
+                        Continue Shopping
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Hazina
+        </div>
+
+        <p class="tagline">
+            Discover Your Treasure.
+        </p>
+
+        <p class="copyright">
+            © 2026 HAZINA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

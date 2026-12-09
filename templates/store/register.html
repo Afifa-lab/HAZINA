@@ -1,0 +1,593 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | HAZINA</title>
+
+    <style>
+
+        /* =========================
+           GLOBAL STYLING
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #FAF6F2;
+            color: #292329;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        :root {
+            --burgundy: #762E43;
+            --dark-burgundy: #592033;
+            --dusty-rose: #E6C9C3;
+            --ivory: #FAF6F2;
+            --charcoal: #292329;
+            --muted-rose: #B58B83;
+        }
+
+
+        /* =========================
+           ANNOUNCEMENT BAR
+        ========================= */
+
+        .announcement {
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================
+           NAVIGATION BAR
+        ========================= */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 8%;
+            background: var(--ivory);
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .logo {
+            font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+            font-size: 43px;
+            line-height: 1.1;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-nav {
+            color: var(--burgundy);
+        }
+
+        .nav-links a.nav-profile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a.nav-profile-icon:hover,
+        .nav-links a.nav-profile-icon.active-nav {
+            background: var(--dark-burgundy);
+            color: white;
+        }
+
+        .logout-form {
+            display: inline;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: var(--burgundy);
+        }
+
+
+        /* =========================
+           AUTH CARD
+        ========================= */
+
+        .auth-section {
+            flex: 1;
+            padding: 65px 8% 85px;
+            background: var(--ivory);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 42px 38px;
+        }
+
+        .auth-heading {
+            font-size: 32px;
+            font-weight: normal;
+            color: var(--burgundy);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            color: #81777B;
+            text-align: center;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .messages-list {
+            list-style: none;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            padding: 12px 16px;
+            font-size: 14px;
+            border: 1px solid var(--dusty-rose);
+            background: #F0DFDA;
+            color: var(--dark-burgundy);
+        }
+
+        .message-item.error,
+        .message-item.warning {
+            background: #F8ECEA;
+            border-color: var(--burgundy);
+            color: var(--burgundy);
+        }
+
+        .error-summary {
+            list-style: none;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: #F8ECEA;
+            border: 1px solid var(--burgundy);
+            color: var(--burgundy);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #62565C;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--dusty-rose);
+            background: var(--ivory);
+            color: var(--charcoal);
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--burgundy);
+        }
+
+        .help-text {
+            color: #81777B;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .help-text ul {
+            margin-left: 18px;
+            margin-top: 4px;
+        }
+
+        .field-errors {
+            list-style: none;
+            color: var(--burgundy);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            background: var(--burgundy);
+            color: white;
+            border: none;
+            padding: 15px 24px;
+            font-size: 13px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 6px;
+        }
+
+        .auth-submit-btn:hover {
+            background: var(--dark-burgundy);
+        }
+
+        .auth-switch {
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid #E8DCD8;
+            text-align: center;
+            font-size: 15px;
+            color: #62565C;
+        }
+
+        .auth-switch a {
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: var(--charcoal);
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .footer-logo {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dusty-rose);
+            margin-bottom: 12px;
+        }
+
+        footer .tagline {
+            color: #E6C9C3;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        footer .copyright {
+            color: #BDB1B5;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 6%;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .announcement {
+                font-size: 11px;
+                letter-spacing: 1px;
+                padding: 10px 12px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a,
+            .logout-btn {
+                font-size: 13px;
+                padding: 4px 2px;
+            }
+
+            .auth-section {
+                padding: 40px 6% 65px;
+            }
+
+            .auth-card {
+                padding: 30px 22px;
+            }
+
+            .auth-heading {
+                font-size: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ANNOUNCEMENT BAR -->
+
+    <div class="announcement">
+        A LITTLE SOMETHING SPECIAL FOR YOUR EVERYDAY LIFE
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="{% url 'home' %}" class="logo">
+            Hazina
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'product_list' %}">Collection</a>
+
+            <a href="{% url 'home' %}#about">Our Story</a>
+
+            <a href="{% url 'cart_detail' %}">Cart ({{ cart_item_count }})</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <a
+                    href="{% url 'profile' %}"
+                    class="nav-profile-icon"
+                    title="My Profile ({{ user.username }})"
+                    aria-label="My Profile ({{ user.username }})"
+                >{{ user.get_full_name|default:user.username|slice:":1"|upper }}</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}" class="active-nav">Register</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- REGISTER FORM -->
+
+    <main class="auth-section">
+
+        <div class="auth-card">
+
+            <h1 class="auth-heading">Create Your Account</h1>
+            <p class="auth-subtitle">
+                Join HAZINA to discover curated essentials for everyday life.
+            </p>
+
+            {% if messages %}
+                <ul class="messages-list">
+                    {% for message in messages %}
+                        <li class="message-item {{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <ul class="error-summary">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" action="{% url 'register' %}" class="auth-form">
+                {% csrf_token %}
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.username.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if form.username.help_text %}
+                        <div class="help-text">{{ form.username.help_text|safe }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.email.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if form.email.help_text %}
+                        <div class="help-text">{{ form.email.help_text|safe }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.password1.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if form.password1.help_text %}
+                        <div class="help-text">{{ form.password1.help_text|safe }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <ul class="field-errors">
+                            {% for error in form.password2.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if form.password2.help_text %}
+                        <div class="help-text">{{ form.password2.help_text|safe }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+                    Sign in here
+                </a>
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Hazina
+        </div>
+
+        <p class="tagline">
+            Discover Your Treasure.
+        </p>
+
+        <p class="copyright">
+            © 2026 HAZINA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

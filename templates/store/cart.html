@@ -1,0 +1,858 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | HAZINA</title>
+
+    <style>
+
+        /* =========================
+           GLOBAL STYLING
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #FAF6F2;
+            color: #292329;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        :root {
+            --burgundy: #762E43;
+            --dark-burgundy: #592033;
+            --dusty-rose: #E6C9C3;
+            --ivory: #FAF6F2;
+            --charcoal: #292329;
+            --muted-rose: #B58B83;
+        }
+
+
+        /* =========================
+           ANNOUNCEMENT BAR
+        ========================= */
+
+        .announcement {
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================
+           NAVIGATION BAR
+        ========================= */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 8%;
+            background: var(--ivory);
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .logo {
+            font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+            font-size: 43px;
+            line-height: 1.1;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-nav {
+            color: var(--burgundy);
+        }
+
+        .nav-links a.nav-profile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a.nav-profile-icon:hover,
+        .nav-links a.nav-profile-icon.active-nav {
+            background: var(--dark-burgundy);
+            color: white;
+        }
+
+        .logout-form {
+            display: inline;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: var(--burgundy);
+        }
+
+
+        /* =========================
+           CART PAGE
+        ========================= */
+
+        .cart-section {
+            flex: 1;
+            padding: 60px 8% 85px;
+            background: var(--ivory);
+        }
+
+        .cart-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .cart-heading {
+            font-size: 34px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 10px;
+        }
+
+        .cart-subtitle {
+            color: #81777B;
+            font-size: 15px;
+        }
+
+        .messages-list {
+            list-style: none;
+            max-width: 1120px;
+            margin: 0 auto 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            padding: 13px 18px;
+            font-size: 14px;
+            border: 1px solid var(--dusty-rose);
+            background: #F0DFDA;
+            color: var(--charcoal);
+        }
+
+        .message-item.success {
+            background: #F0DFDA;
+            border-color: var(--burgundy);
+            color: var(--dark-burgundy);
+        }
+
+        .message-item.error,
+        .message-item.warning {
+            background: #F8ECEA;
+            border-color: var(--burgundy);
+            color: var(--burgundy);
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 35px;
+            align-items: start;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: 24px;
+            align-items: center;
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 22px;
+        }
+
+        .cart-item-image {
+            width: 120px;
+            height: 140px;
+            background: #F0DFDA;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cart-item-art {
+            font-size: 40px;
+            color: var(--burgundy);
+        }
+
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cart-item-category {
+            color: var(--muted-rose);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .cart-item-name {
+            color: var(--charcoal);
+            text-decoration: none;
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .cart-item-name:hover {
+            color: var(--burgundy);
+        }
+
+        .cart-item-unit-price {
+            color: #62565C;
+            font-size: 15px;
+        }
+
+        .cart-item-stock {
+            color: #81777B;
+            font-size: 13px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--dusty-rose);
+            background: var(--ivory);
+            color: var(--burgundy);
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background: var(--burgundy);
+            border-color: var(--burgundy);
+            color: white;
+        }
+
+        .qty-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .qty-value {
+            min-width: 28px;
+            text-align: center;
+            font-size: 16px;
+            color: var(--charcoal);
+        }
+
+        .cart-item-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            min-width: 120px;
+        }
+
+        .cart-item-subtotal {
+            font-size: 19px;
+            font-weight: bold;
+            color: var(--burgundy);
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: 1px solid #DCD4D6;
+            color: #62565C;
+            padding: 7px 14px;
+            font-size: 12px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            border-color: var(--burgundy);
+            color: var(--burgundy);
+        }
+
+        .cart-summary {
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 32px;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 16px;
+            color: #62565C;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #E8DCD8;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--burgundy);
+            margin-bottom: 28px;
+        }
+
+        .continue-link {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: var(--burgundy);
+            color: white;
+            text-decoration: none;
+            padding: 15px 24px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background 0.3s ease;
+        }
+
+        .continue-link:hover {
+            background: var(--dark-burgundy);
+        }
+
+        .continue-secondary-link {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: transparent;
+            color: var(--burgundy);
+            border: 1px solid var(--burgundy);
+            text-decoration: none;
+            padding: 14px 24px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 12px;
+            transition: 0.3s ease;
+        }
+
+        .continue-secondary-link:hover {
+            background: var(--burgundy);
+            color: white;
+        }
+
+        .empty-cart {
+            max-width: 640px;
+            margin: 0 auto;
+            background: white;
+            border: 1px solid #E8DCD8;
+            padding: 55px 30px;
+            text-align: center;
+        }
+
+        .empty-cart p {
+            font-size: 17px;
+            color: #62565C;
+            margin-bottom: 26px;
+            line-height: 1.7;
+        }
+
+        .empty-cart .continue-link {
+            display: inline-block;
+            width: auto;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: var(--charcoal);
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .footer-logo {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dusty-rose);
+            margin-bottom: 12px;
+        }
+
+        footer .tagline {
+            color: #E6C9C3;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        footer .copyright {
+            color: #BDB1B5;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .cart-layout {
+                grid-template-columns: 1.5fr 1fr;
+                gap: 24px;
+            }
+
+            .cart-item {
+                gap: 16px;
+                padding: 18px;
+            }
+
+            .cart-summary {
+                padding: 24px;
+            }
+
+            .continue-link,
+            .continue-secondary-link {
+                padding: 14px 16px;
+                font-size: 12px;
+                letter-spacing: 0.8px;
+            }
+
+        }
+
+        @media (max-width: 900px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 6%;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .announcement {
+                font-size: 11px;
+                letter-spacing: 1px;
+                padding: 10px 12px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a,
+            .logout-btn {
+                font-size: 13px;
+                padding: 4px 2px;
+            }
+
+            .cart-section {
+                padding: 40px 6% 65px;
+            }
+
+            .cart-heading {
+                font-size: 28px;
+            }
+
+            .cart-item {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 18px;
+            }
+
+            .cart-item-image {
+                width: 100%;
+                height: 220px;
+            }
+
+            .qty-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .cart-item-right {
+                flex-direction: row;
+                align-items: center;
+                width: 100%;
+                padding-top: 12px;
+                border-top: 1px solid #F0DFDA;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ANNOUNCEMENT BAR -->
+
+    <div class="announcement">
+        A LITTLE SOMETHING SPECIAL FOR YOUR EVERYDAY LIFE
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="{% url 'home' %}" class="logo">
+            Hazina
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'product_list' %}">Collection</a>
+
+            <a href="{% url 'home' %}#about">Our Story</a>
+
+            <a href="{% url 'cart_detail' %}" class="active-nav">Cart ({{ cart_item_count }})</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <a
+                    href="{% url 'profile' %}"
+                    class="nav-profile-icon"
+                    title="My Profile ({{ user.username }})"
+                    aria-label="My Profile ({{ user.username }})"
+                >{{ user.get_full_name|default:user.username|slice:":1"|upper }}</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- SHOPPING CART -->
+
+    <main class="cart-section">
+
+        <header class="cart-header">
+            <h1 class="cart-heading">Your Shopping Cart</h1>
+            <p class="cart-subtitle">
+                Review your selected HAZINA treasures before continuing.
+            </p>
+        </header>
+
+        {% if messages %}
+            <ul class="messages-list">
+                {% for message in messages %}
+                    <li class="message-item {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if cart_items %}
+
+            <div class="cart-layout">
+
+                <div class="cart-items">
+
+                    {% for item in cart_items %}
+
+                        <article class="cart-item">
+
+                            <a href="{% url 'product_detail' item.product.id %}" class="cart-item-image">
+                                {% if item.product.image %}
+                                    <img
+                                        src="{{ item.product.image.url }}"
+                                        alt="{{ item.product.name }}"
+                                    >
+                                {% else %}
+                                    <span class="cart-item-art">✧</span>
+                                {% endif %}
+                            </a>
+
+                            <div class="cart-item-info">
+                                <span class="cart-item-category">
+                                    {{ item.product.get_category_display }}
+                                </span>
+
+                                <a href="{% url 'product_detail' item.product.id %}" class="cart-item-name">
+                                    {{ item.product.name }}
+                                </a>
+
+                                <p class="cart-item-unit-price">
+                                    Unit Price: ₹{{ item.product.price }}
+                                </p>
+
+                                <p class="cart-item-stock">
+                                    {{ item.product.stock }} available in stock
+                                </p>
+
+                                <div class="quantity-controls">
+
+                                    <form method="post" action="{% url 'update_cart' item.product.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button
+                                            type="submit"
+                                            class="qty-btn"
+                                            aria-label="Decrease quantity for {{ item.product.name }}"
+                                            {% if item.quantity <= 1 %}disabled{% endif %}
+                                        >−</button>
+                                    </form>
+
+                                    <span class="qty-value">{{ item.quantity }}</span>
+
+                                    <form method="post" action="{% url 'update_cart' item.product.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="increase">
+                                        <button
+                                            type="submit"
+                                            class="qty-btn"
+                                            aria-label="Increase quantity for {{ item.product.name }}"
+                                            {% if item.quantity >= item.product.stock %}disabled{% endif %}
+                                        >+</button>
+                                    </form>
+
+                                </div>
+                            </div>
+
+                            <div class="cart-item-right">
+                                <p class="cart-item-subtotal">
+                                    ₹{{ item.subtotal }}
+                                </p>
+
+                                <form method="post" action="{% url 'remove_from_cart' item.product.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-btn">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+                <aside class="cart-summary">
+                    <h2 class="summary-title">Order Summary</h2>
+
+                    <div class="summary-row">
+                        <span>Total Items</span>
+                        <span>{{ cart_item_count }}</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Subtotal</span>
+                        <span>₹{{ cart_subtotal }}</span>
+                    </div>
+
+                    <a href="{% url 'checkout' %}" class="continue-link">
+                        Proceed to Checkout
+                    </a>
+
+                    <a href="{% url 'product_list' %}" class="continue-secondary-link">
+                        Continue Shopping
+                    </a>
+                </aside>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-cart">
+                <p>
+                    Your shopping cart is currently empty. Explore our collection to discover something special.
+                </p>
+                <a href="{% url 'product_list' %}" class="continue-link">
+                    Continue Shopping
+                </a>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Hazina
+        </div>
+
+        <p class="tagline">
+            Discover Your Treasure.
+        </p>
+
+        <p class="copyright">
+            © 2026 HAZINA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+    <script>
+        (function () {
+            var SCROLL_KEY = 'hazina_cart_scroll_y';
+
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    var saved = sessionStorage.getItem(SCROLL_KEY);
+                    if (saved !== null) {
+                        sessionStorage.removeItem(SCROLL_KEY);
+                        if (saved.trim() !== '') {
+                            var scrollY = Number(saved);
+                            if (Number.isFinite(scrollY) && scrollY >= 0) {
+                                var root = document.documentElement;
+                                var previousBehavior = root.style.scrollBehavior;
+                                root.style.scrollBehavior = 'auto';
+                                window.scrollTo(0, scrollY);
+                                root.style.scrollBehavior = previousBehavior;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // Ignore storage errors so cart functionality remains unaffected.
+                }
+
+                var cartForms = document.querySelectorAll('.cart-item form');
+                cartForms.forEach(function (form) {
+                    form.addEventListener('submit', function () {
+                        try {
+                            sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || 0));
+                        } catch (e) {
+                            // Ignore storage errors.
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+
+
+</body>
+
+</html>

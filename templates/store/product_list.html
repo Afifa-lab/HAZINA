@@ -1,0 +1,666 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% if selected_category %}{{ active_category_label }}{% else %}Shop All Products{% endif %} | HAZINA</title>
+
+    <style>
+
+        /* =========================
+           GLOBAL STYLING
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #FAF6F2;
+            color: #292329;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        :root {
+            --burgundy: #762E43;
+            --dark-burgundy: #592033;
+            --dusty-rose: #E6C9C3;
+            --ivory: #FAF6F2;
+            --charcoal: #292329;
+            --muted-rose: #B58B83;
+        }
+
+
+        /* =========================
+           ANNOUNCEMENT BAR
+        ========================= */
+
+        .announcement {
+            background: var(--burgundy);
+            color: white;
+            text-align: center;
+            padding: 11px;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =========================
+           NAVIGATION BAR
+        ========================= */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 8%;
+            background: var(--ivory);
+            border-bottom: 1px solid #E8DCD8;
+        }
+
+        .logo {
+            font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+            font-size: 43px;
+            line-height: 1.1;
+            color: var(--burgundy);
+            text-decoration: none;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-nav {
+            color: var(--burgundy);
+        }
+
+        .nav-links a.nav-profile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--burgundy);
+            color: var(--ivory);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a.nav-profile-icon:hover,
+        .nav-links a.nav-profile-icon.active-nav {
+            background: var(--dark-burgundy);
+            color: white;
+        }
+
+        .logout-form {
+            display: inline;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--charcoal);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 0;
+        }
+
+        .logout-btn:hover {
+            color: var(--burgundy);
+        }
+
+        .messages-list {
+            list-style: none;
+            max-width: 1120px;
+            margin: 0 auto 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-item {
+            padding: 13px 18px;
+            font-size: 14px;
+            border: 1px solid var(--dusty-rose);
+            background: #F0DFDA;
+            color: var(--dark-burgundy);
+        }
+
+        .message-item.error,
+        .message-item.warning {
+            background: #F8ECEA;
+            border-color: var(--burgundy);
+            color: var(--burgundy);
+        }
+
+
+        /* =========================
+           CATALOGUE HEADER & FILTERS
+        ========================= */
+
+        .catalogue-header {
+            padding: 65px 8% 40px;
+            text-align: center;
+            background: var(--ivory);
+        }
+
+        .catalogue-heading {
+            font-size: 34px;
+            font-weight: normal;
+            color: var(--burgundy);
+            margin-bottom: 12px;
+        }
+
+        .catalogue-subtitle {
+            color: #81777B;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 34px;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-link {
+            text-decoration: none;
+            color: var(--burgundy);
+            background: #F0DFDA;
+            border: 1px solid var(--dusty-rose);
+            padding: 11px 22px;
+            font-size: 13px;
+            letter-spacing: 0.8px;
+            transition: 0.3s ease;
+        }
+
+        .filter-link:hover,
+        .filter-link.active {
+            background: var(--burgundy);
+            border-color: var(--burgundy);
+            color: white;
+        }
+
+
+        /* =========================
+           PRODUCT GRID
+        ========================= */
+
+        .catalogue-section {
+            flex: 1;
+            padding: 50px 8% 85px;
+            background: white;
+        }
+
+        .catalogue-meta {
+            font-size: 13px;
+            color: #81777B;
+            letter-spacing: 0.5px;
+            margin-bottom: 28px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--ivory);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-7px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 300px;
+            background: #F0DFDA;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product-art {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 55px;
+            color: var(--burgundy);
+        }
+
+        .product-info {
+            padding: 22px;
+        }
+
+        .product-info .category-name {
+            color: var(--muted-rose);
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .product-info h3 {
+            font-size: 19px;
+            font-weight: normal;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            color: var(--burgundy);
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .empty-products {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 55px 20px;
+            background: var(--ivory);
+            border: 1px solid #E8DCD8;
+            color: #62565C;
+        }
+
+        .empty-products p {
+            font-size: 16px;
+            margin-bottom: 22px;
+        }
+
+        .reset-filter-link {
+            display: inline-block;
+            background: var(--burgundy);
+            color: white;
+            text-decoration: none;
+            padding: 12px 26px;
+            font-size: 13px;
+            letter-spacing: 0.8px;
+            transition: background 0.3s ease;
+        }
+
+        .reset-filter-link:hover {
+            background: var(--dark-burgundy);
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: var(--charcoal);
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .footer-logo {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--dusty-rose);
+            margin-bottom: 12px;
+        }
+
+        footer .tagline {
+            color: #E6C9C3;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        footer .copyright {
+            color: #BDB1B5;
+            font-size: 13px;
+        }
+
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px 6%;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .announcement {
+                font-size: 11px;
+                letter-spacing: 1px;
+                padding: 10px 12px;
+            }
+
+            nav {
+                padding: 18px 5%;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .nav-links {
+                gap: 17px;
+            }
+
+            .nav-links a,
+            .logout-btn {
+                font-size: 13px;
+                padding: 4px 2px;
+            }
+
+            .catalogue-header {
+                padding: 45px 6% 30px;
+            }
+
+            .catalogue-heading {
+                font-size: 28px;
+            }
+
+            .filter-link {
+                padding: 9px 16px;
+                font-size: 12px;
+            }
+
+            .catalogue-section {
+                padding: 35px 6% 60px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .product-image {
+                height: 320px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ANNOUNCEMENT BAR -->
+
+    <div class="announcement">
+        A LITTLE SOMETHING SPECIAL FOR YOUR EVERYDAY LIFE
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="{% url 'home' %}" class="logo">
+            Hazina
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'product_list' %}" class="active-nav">Collection</a>
+
+            <a href="{% url 'home' %}#about">Our Story</a>
+
+            <a href="{% url 'cart_detail' %}">Cart ({{ cart_item_count }})</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <a
+                    href="{% url 'profile' %}"
+                    class="nav-profile-icon"
+                    title="My Profile ({{ user.username }})"
+                    aria-label="My Profile ({{ user.username }})"
+                >{{ user.get_full_name|default:user.username|slice:":1"|upper }}</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- CATALOGUE HEADER & CATEGORY FILTERS -->
+
+    <header class="catalogue-header">
+
+        {% if messages %}
+            <ul class="messages-list">
+                {% for message in messages %}
+                    <li class="message-item {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h1 class="catalogue-heading">
+            {% if selected_category %}
+                {{ active_category_label }}
+            {% else %}
+                Shop All Products
+            {% endif %}
+        </h1>
+
+        <p class="catalogue-subtitle">
+            Explore our complete HAZINA collection of thoughtfully curated essentials.
+        </p>
+
+        <div class="filter-bar">
+
+            <a
+                href="{% url 'product_list' %}"
+                class="filter-link {% if not selected_category %}active{% endif %}"
+            >
+                All Products
+            </a>
+
+            {% for slug, label in categories %}
+
+                <a
+                    href="{% url 'product_list' %}?category={{ slug }}"
+                    class="filter-link {% if selected_category == slug %}active{% endif %}"
+                >
+                    {{ label }}
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </header>
+
+
+    <!-- PRODUCT CATALOGUE GRID -->
+
+    <main class="catalogue-section">
+
+        <p class="catalogue-meta">
+            Showing {{ products|length }} product{{ products|length|pluralize }}
+            {% if selected_category %}in {{ active_category_label }}{% endif %}
+        </p>
+
+        <div class="product-grid">
+
+            {% for product in products %}
+
+                <a
+                    href="{% url 'product_detail' product.id %}"
+                    class="product-card product-card-link"
+                >
+
+                    <div class="product-image">
+
+                        {% if product.image %}
+
+                            <img
+                                src="{{ product.image.url }}"
+                                alt="{{ product.name }}"
+                            >
+
+                        {% else %}
+
+                            <span class="product-art">✧</span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="product-info">
+
+                        <p class="category-name">
+                            {{ product.get_category_display }}
+                        </p>
+
+                        <h3>
+                            {{ product.name }}
+                        </h3>
+
+                        <span class="product-price">
+                            ₹{{ product.price }}
+                        </span>
+
+                    </div>
+
+                </a>
+
+            {% empty %}
+
+                <div class="empty-products">
+
+                    {% if selected_category %}
+                        <p>
+                            No products found in {{ active_category_label }} right now.
+                        </p>
+                        <a href="{% url 'product_list' %}" class="reset-filter-link">
+                            View All Products
+                        </a>
+                    {% else %}
+                        <p>
+                            No products available yet. Please check back soon!
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="footer-logo">
+            Hazina
+        </div>
+
+        <p class="tagline">
+            Discover Your Treasure.
+        </p>
+
+        <p class="copyright">
+            © 2026 HAZINA. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>
