@@ -94,8 +94,8 @@ HAZINA is a full-stack Django e-commerce web application built with server-side 
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
-cd <project-folder>
+git clone https://github.com/Afifa-lab/HAZINA.git
+cd HAZINA
 ```
 
 ### 2. Create and Activate a Virtual Environment
@@ -223,6 +223,6 @@ python manage.py test store -v 2
 
 - **Simulated Payment Only:** Placing an order records `payment_status = 'simulated_paid'` immediately. Integrate a real payment gateway with server-side webhook/signature verification before accepting real transactions.
 - **No Seed Data / Fixtures:** Fresh clones start with an empty database; products must be created via Django Admin (`/admin/`).
-- **Console Email Backend:** `MAILERS` in `config/settings.py` is currently configured with `django.core.mail.backends.console.EmailBackend` (no live SMTP delivery or password-reset emails are configured).
+- **No Email Sending Implemented:** The application does not currently send emails. Registration emails, order confirmation emails, and password-reset email flows are not implemented. Django's default development `MAILERS['default']['BACKEND']` is configured as `django.core.mail.backends.console.EmailBackend`; no production email delivery is configured.
 - **Regional Formatting Defaults:** Prices are formatted in INR (`₹`), and checkout validates 6-digit PIN codes and 10–15 digit phone numbers.
 - **Production Serving & Checklist:** When deploying with `DJANGO_DEBUG=False`, run `python manage.py collectstatic` (`STATIC_ROOT` points to `staticfiles/`), configure external static and media file serving, ensure HTTPS and `DJANGO_ALLOWED_HOSTS` are set, and review `python manage.py check --deploy`.
